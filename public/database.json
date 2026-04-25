@@ -1,0 +1,22 @@
+{
+  "documents": [
+    {
+      "id": "ic-design-01",
+      "title": "Cơ bản về Thiết kế Vi mạch CMOS",
+      "description": "Tổng quan về cấu trúc MOSFET, đặc tuyến V-I và các cổng logic cơ bản trong thiết kế IC.",
+      "category": "Vi mạch bán dẫn",
+      "tags": ["CMOS", "MOSFET", "Logic Gates"],
+      "date": "2026-04-25",
+      "markdown_url": "/docs/ic/cmos-basics.md"
+    },
+    {
+      "id": "ai-hw-01",
+      "title": "Tối ưu hóa phần cứng cho Mạng Nơ-ron",
+      "description": "Các kỹ thuật lượng tử hóa (Quantization) và thiết kế bộ tăng tốc (Accelerator) cho AI trên FPGA.",
+      "category": "AI Hardware",
+      "tags": ["FPGA", "Quantization", "Neural Network"],
+      "date": "2026-04-26",
+      "markdown_url": "/docs/ai/hardware-accel.md"
+    }
+  ]
+}
