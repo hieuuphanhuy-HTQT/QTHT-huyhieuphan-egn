@@ -1,0 +1,20 @@
+[
+  {
+    "id": "post-001",
+    "title": "Tổng quan về Vi mạch bán dẫn ",
+    "slug": "tong-quan-isa",
+    "category": "Thiết kế vi mạch",
+    "excerpt": "Bài viết giới thiệu Vi mạch bán dẫn.",
+    "fileUrl": "/content/tong-quan-isa.md",
+    "date": "2026-04-24"
+  },
+  {
+    "id": "post-002",
+    "title": "Tích hợp AI trong quy trình kiểm tra lỗi Layout",
+    "slug": "ai-layout-verification",
+    "category": "AI & Tự động hóa",
+    "excerpt": "Tìm hiểu cách ứng dụng Machine Learning để tăng tốc quá trình kiểm tra DRC và LVS trong thiết kế vật lý (Physical Design).",
+    "fileUrl": "/content/ai-layout-verification.md",
+    "date": "2026-04-25"
+  }
+]
