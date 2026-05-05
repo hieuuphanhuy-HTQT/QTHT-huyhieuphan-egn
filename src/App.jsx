@@ -1,202 +1,98 @@
-import { useState, useEffect } from 'react';
-import './App.css'; 
+import React, { useState } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom'; // 1. Import thêm useLocation
+import Header from './components/Header';
+import ArticleList from './data/ArticleList'; 
+import DocumentViewer from './DocumentViewer';
 
-// Hàm tạo "slug" (chuyển chữ có dấu thành không dấu, thêm gạch ngang để làm ID)
-function generateSlug(text) {
-  return text
-    .toString()
-    .normalize('NFD')                   // Tách dấu ra khỏi chữ
-    .replace(/[\u0300-\u036f]/g, '')    // Xóa dấu
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')               // Đổi khoảng trắng thành gạch ngang
-    .replace(/[^\w-]+/g, '')            // Xóa ký tự đặc biệt
-    .replace(/--+/g, '-');              // Xóa gạch ngang thừa
-}
-
-function parseMarkdownAndTOC(markdown) {
-  if (!markdown) return { html: '', toc: [] };
+const App = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  let html = markdown;
-  const toc = []; // Mảng chứa dữ liệu mục lục
-
-  // 1. Code Blocks
-  const codeBlockRegex = new RegExp('```(\\w*)\\n([\\s\\S]*?)```', 'g');
-  html = html.replace(codeBlockRegex, '<pre><code>$2</code></pre>');
-  
-  // 2. Inline Code
-  const inlineCodeRegex = new RegExp('`([^`]+)`', 'g');
-  html = html.replace(inlineCodeRegex, '<code>$1</code>');
-  
-  // 3. Tiêu đề (Headings) - Quét và gắn ID đồng thời tạo Mục lục
-  html = html.replace(/^(#{1,3})\s+(.*)$/gm, (match, hashes, title) => {
-    const level = hashes.length; // Đếm số dấu # (1=H1, 2=H2, 3=H3)
-    const id = generateSlug(title); // Tạo ID
-    
-    // Đẩy dữ liệu vào mảng mục lục
-    toc.push({ id, title, level });
-
-    // Trả về thẻ HTML có chứa ID để bấm vào nó sẽ cuộn tới
-    return `<h${level} id="${id}">${title}</h${level}>`;
-  });
-  
-  // 4. In đậm và xuống dòng
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\n\n/g, '<br><br>');
-
-  return { html, toc };
-}
-
-function App() {
-  const [documents, setDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  
-  const [selectedDoc, setSelectedDoc] = useState(null);
-  const [markdownData, setMarkdownData] = useState({ html: '', toc: [] }); // Cập nhật State
-  const [loadingDoc, setLoadingDoc] = useState(false);
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('Tất cả');
-
-  useEffect(() => {
-    fetch('/database.json')
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi tải CSDL");
-        return res.json();
-      })
-      .then((data) => {
-        setDocuments(data.documents);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []);
-
-  const handleCardClick = async (doc) => {
-    setSelectedDoc(doc);       
-    setLoadingDoc(true);       
-    setMarkdownData({ html: '', toc: [] });       
-
-    try {
-      const response = await fetch(doc.markdown_url);
-      if (!response.ok) throw new Error("Không tìm thấy tệp: " + doc.markdown_url);
-      
-      const text = await response.text();
-      // Gọi hàm mới: Nhận về cả HTML và TOC
-      const parsedData = parseMarkdownAndTOC(text);
-      setMarkdownData(parsedData);
-    } catch (err) {
-      setMarkdownData({ html: `<p style="color:red;">Lỗi: ${err.message}</p>`, toc: [] });
-    } finally {
-      setLoadingDoc(false);
-    }
-  };
-
-  // Cuộn mượt (Smooth scroll) khi bấm vào mục lục
-  const scrollToHeading = (e, id) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const categories = ['Tất cả', ...new Set(documents.map(doc => doc.category))];
-  const filteredDocs = documents.filter(doc => {
-    const matchesSearch = doc.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          doc.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === 'Tất cả' || doc.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
-
-  if (loading) return <p className="app-container">Đang tải hệ thống...</p>;
-  if (error) return <p className="app-container" style={{color: 'red'}}>Lỗi: {error}</p>;
+  // 2. Lấy đường dẫn hiện tại
+  const location = useLocation();
+  // 3. Kiểm tra xem có phải đang ở trang chủ không
+  const isHomePage = location.pathname === '/';
 
   return (
-    <div className="app-container">
-      
-      {!selectedDoc && (
-        <>
-          <h1 className="header-title">Hệ thống Tài liệu Vi mạch & AI</h1>
-          <div className="search-container">
-            <input 
-              type="text" className="search-input" 
-              placeholder="Tìm kiếm tài liệu..."
-              value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <select 
-              className="category-select"
-              value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}
-            >
-              {categories.map((cat, index) => <option key={index} value={cat}>{cat}</option>)}
-            </select>
-          </div>
+    <div className="flex flex-col min-h-screen bg-slate-50 overflow-hidden">
+      <Header toggleMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
 
-          {filteredDocs.length === 0 && <p>Không tìm thấy tài liệu nào.</p>}
+      <div className="flex flex-1 max-w-screen-2xl mx-auto w-full relative">
+        
+        {/* Overlay che màn hình trên Mobile khi mở menu */}
+        {isMobileMenuOpen && (
+          <div 
+            className="fixed inset-0 bg-slate-900/50 z-40 md:hidden backdrop-blur-sm" 
+            onClick={() => setIsMobileMenuOpen(false)}
+          ></div>
+        )}
 
-          <div className="card-grid">
-            {filteredDocs.map((doc) => (
-              <div key={doc.id} className="doc-card" onClick={() => handleCardClick(doc)}>
-                <div className="card-category">{doc.category}</div>
-                <h3 className="card-title">{doc.title}</h3>
-                <p className="card-desc">{doc.description}</p>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {selectedDoc && (
-        <div style={{ animation: 'fadeIn 0.3s' }}>
-          <button className="btn-back" onClick={() => setSelectedDoc(null)}>
-            ← Quay lại danh sách
-          </button>
-          
-          <div style={{ fontSize: '0.95em', color: '#64748b', marginBottom: '20px' }}>
-            Chuyên mục: <strong>{selectedDoc.category}</strong> | Cập nhật: {selectedDoc.date}
-          </div>
-
-          {loadingDoc ? (
-            <p>Đang tải nội dung tài liệu...</p>
-          ) : (
-            // BỐ CỤC CHIA CỘT MỚI
-            <div className="article-layout">
-              {/* CỘT TRÁI: Nội dung */}
-              <div className="article-content">
-                <div 
-                  className="markdown-body"
-                  dangerouslySetInnerHTML={{ __html: markdownData.html }} 
-                />
-              </div>
-
-              {/* CỘT PHẢI: Mục lục (Chỉ hiện khi có dữ liệu) */}
-              {markdownData.toc.length > 0 && (
-                <div className="toc-sidebar">
-                  <div className="toc-title">Nội dung bài viết</div>
-                  <ul className="toc-list">
-                    {markdownData.toc.map((item, index) => (
-                      <li key={index} className={`toc-item level-${item.level}`}>
-                        <a 
-                          href={`#${item.id}`} 
-                          className="toc-link"
-                          onClick={(e) => scrollToHeading(e, item.id)}
-                        >
-                          {item.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+        {/* Sidebar: Chỉ hiển thị (render) khi KHÔNG phải trang chủ */}
+        {!isHomePage && (
+          <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r shadow-xl md:shadow-none transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <div className="h-16 flex items-center px-4 border-b md:hidden bg-slate-50">
+              <span className="font-bold text-slate-800 text-lg">Danh mục tài liệu</span>
+              <button onClick={() => setIsMobileMenuOpen(false)} className="ml-auto p-2 text-slate-500 hover:text-slate-800">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
             </div>
-          )}
-        </div>
-      )}
+            <div className="overflow-y-auto h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] pb-10">
+              <div onClick={() => setIsMobileMenuOpen(false)}>
+                <ArticleList /> 
+              </div>
+            </div>
+          </aside>
+        )}
+
+        {/* Khu vực hiển thị nội dung chính */}
+        {/* Đổi style linh hoạt: Nếu là trang chủ thì xóa padding/margin/border để mở rộng toàn viền */}
+        <main className={`flex-1 overflow-x-hidden relative transition-all duration-300 ${
+          isHomePage 
+            ? 'p-0 m-0 bg-slate-50 flex flex-col' 
+            : 'p-4 lg:p-10 bg-white shadow-sm md:m-4 md:rounded-xl md:border'
+        }`}>
+           <Routes>
+              
+              {/* TRANG CHỦ MẶC ĐỊNH */}
+              <Route path="/" element={
+                <div className="flex flex-col items-center justify-center flex-1 w-full text-center px-4 relative overflow-hidden">
+                  
+                  {/* Các icon trang trí phân bổ rộng hơn ra toàn màn hình */}
+                  <div className="absolute top-1/4 left-[10%] text-5xl animate-bounce opacity-70">🌸</div>
+                  <div className="absolute bottom-1/4 right-[10%] text-6xl animate-pulse opacity-70">🤖</div>
+                  <div className="absolute top-[15%] right-[20%] text-4xl animate-bounce opacity-70" style={{ animationDelay: '1s' }}>✨</div>
+                  <div className="absolute bottom-[20%] left-[20%] text-5xl animate-bounce opacity-70" style={{ animationDelay: '0.5s' }}>🚀</div>
+                  <div className="absolute top-[40%] left-[5%] text-4xl animate-pulse opacity-50" style={{ animationDelay: '0.2s' }}>⚡</div>
+
+                  {/* Khối Card nội dung chính */}
+                  <div className="bg-white/80 backdrop-blur-md p-10 md:p-16 rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.06)] border-2 border-pink-100 max-w-3xl relative z-10 transition-transform hover:scale-[1.02] duration-300 mx-auto mt-[-5vh]">
+                    
+                    <div className="text-7xl md:text-8xl mb-8 flex justify-center space-x-4">
+                      <span className="hover:rotate-12 transition-transform cursor-pointer drop-shadow-md">💻</span>
+                      <span className="hover:-rotate-12 transition-transform cursor-pointer drop-shadow-md">🐹</span>
+                    </div>
+
+                    <h1 className="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-pink-500 mb-6 tracking-tight leading-tight">
+                      Chào mừng đến với thế giới Vi mạch!
+                    </h1>
+                    
+                    <p className="text-lg md:text-xl text-slate-600 mb-8 leading-relaxed font-medium">
+                      Trạm lưu trữ kiến thức bí mật về <strong className="text-violet-600">Semiconductor</strong> và <strong className="text-pink-600">AI Hardware</strong> của Phan Huy Hiệu.
+                      <br className="hidden md:block mt-3" />
+                      Hãy tìm kiếm tài liệu ở thanh công cụ phía trên để bắt đầu khám phá nhé! 👆
+                    </p>
+                  </div>
+                </div>
+              } />
+
+              {/* Trang đọc bài viết */}
+              <Route path="/docs/:slug" element={<DocumentViewer />} />
+              
+           </Routes>
+        </main>
+
+      </div>
     </div>
   );
-}
+};
 
 export default App;

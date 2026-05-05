@@ -1,47 +1,44 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
-const TableOfContents = ({ markdownContent }) => {
-  const [headings, setHeadings] = useState([]);
+const TableOfContents = ({ headings }) => {
+  if (!headings || headings.length === 0) return null;
 
-  useEffect(() => {
-    if (!markdownContent) return;
-
-    // Quét nội dung Markdown tìm các dòng bắt đầu bằng #, ##, hoặc ###
-    const regex = /^(#{1,3})\s+(.*)$/gm;
-    const extractedHeadings = [];
-    let match;
-
-    while ((match = regex.exec(markdownContent)) !== null) {
-      const level = match[1].length;
-      const text = match[2].trim();
-      // Thuật toán tạo ID giống hệt với thuật toán sẽ dùng ở react-markdown
-      const id = text.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w-]/g, '');
-      
-      extractedHeadings.push({ level, text, id });
+  // Hàm xử lý cuộn mượt đến thẻ heading tương ứng
+  const scrollToHeading = (e, id) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      // Cuộn đến phần tử, chừa một khoảng trống 100px ở trên cho Header
+      const y = element.getBoundingClientRect().top + window.scrollY - 100;
+      window.scrollTo({ top: y, behavior: 'smooth' });
     }
-
-    setHeadings(extractedHeadings);
-  }, [markdownContent]);
-
-  if (headings.length === 0) return null;
+  };
 
   return (
-    <nav className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
-      <h3 className="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Mục lục</h3>
-      <ul className="space-y-3">
+    <div className="sticky top-24 max-h-[80vh] overflow-y-auto pr-2">
+      <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4 border-b pb-2">
+        Nội dung bài viết
+      </h3>
+      <ul className="space-y-3 text-sm text-slate-600">
         {headings.map((heading, index) => (
-          <li 
-            key={index} 
-            className={`transition-colors hover:text-blue-600 ${
-              heading.level === 1 ? 'ml-0 font-semibold text-gray-800' :
-              heading.level === 2 ? 'ml-4 text-gray-600' : 'ml-8 text-sm text-gray-500'
+          <li
+            key={index}
+            className={`hover:text-blue-600 transition-colors ${
+              // Thụt lề nếu là thẻ H3 (Heading cấp nhỏ hơn)
+              heading.level === 3 ? 'ml-4 list-disc list-inside text-slate-500' : 'font-medium text-slate-800'
             }`}
           >
-            <a href={`#${heading.id}`} className="block w-full">{heading.text}</a>
+            <a 
+              href={`#${heading.id}`}
+              onClick={(e) => scrollToHeading(e, heading.id)}
+              className="hover:underline"
+            >
+              {heading.text}
+            </a>
           </li>
         ))}
       </ul>
-    </nav>
+    </div>
   );
 };
 
