@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import metadata from '../data/metadata.json';
@@ -23,7 +23,7 @@ function ArticleDetail() {
           .map(line => line.replace('## ', '').trim());
         setHeadings(extractedHeadings);
       })
-      .catch(err => setContent("Không thể tải bài viết."));
+      .catch(() => setContent("Không thể tải bài viết."));
   }, [slug]);
 
   // Hàm tạo ID cho tiêu đề để mục lục có thể nhảy đến đúng chỗ

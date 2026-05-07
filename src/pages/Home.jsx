@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import metadata from '../data/metadata.json';
 import SearchBar from '../components/SearchBar'; // Nhập component thanh tìm kiếm

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom'; // 1. Import thêm useLocation
 import Header from './components/Header';
 import ArticleList from './data/ArticleList'; 
 import DocumentViewer from './DocumentViewer';
+import StatDashboard from './pages/StatDashboard';
 
 const App = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -86,6 +87,9 @@ const App = () => {
 
               {/* Trang đọc bài viết */}
               <Route path="/docs/:slug" element={<DocumentViewer />} />
+
+              {/* Trang thống kê hệ thống */}
+              <Route path="/stats" element={<StatDashboard />} />
               
            </Routes>
         </main>
