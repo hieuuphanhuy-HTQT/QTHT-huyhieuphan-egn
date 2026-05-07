@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Fuse from 'fuse.js';
 
@@ -13,13 +13,13 @@ const SearchBar = () => {
 
   // 1. Chuẩn bị dữ liệu tìm kiếm toàn văn bản (Full-text data)
   // Gộp content vào từng bài viết để Fuse.js quét qua
-  const fullTextData = postsData.map(post => ({
+  const fullTextData = useMemo(() => postsData.map(post => ({
     ...post,
     content: mockMarkdownContent[post.slug] || ""
-  }));
+  })), []);
 
   // 2. Cấu hình Fuse.js cho Full-text Search
-  const fuse = new Fuse(fullTextData, {
+  const fuse = useMemo(() => new Fuse(fullTextData, {
     keys: [
       { name: 'title', weight: 2.0 },       // Ưu tiên tiêu đề nhất
       { name: 'category', weight: 1.5 },    // Ưu tiên danh mục nhì
@@ -29,7 +29,7 @@ const SearchBar = () => {
     includeScore: true,
     ignoreLocation: true, // RẤT QUAN TRỌNG: Cho phép tìm từ khóa nằm sâu trong bài
     threshold: 0.3,       // Độ mờ của tìm kiếm
-  });
+  }), [fullTextData]);
 
   // Xử lý khi gõ tìm kiếm
   const handleSearch = (e) => {

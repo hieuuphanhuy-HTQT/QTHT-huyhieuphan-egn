@@ -1,4 +1,3 @@
-import React from 'react';
 
 const TableOfContents = ({ headings }) => {
   if (!headings || headings.length === 0) return null;
